@@ -5,7 +5,7 @@
 // Per shape bin (from the 10 profiles of ESS.C):
 //   single v2, pair v2, resonance v2 = (N_OS v2_OS - N_SS v2_SS)/(N_OS - N_SS)            (Eq. 12)
 //   Delta gamma112 = gamma_OS - gamma_SS                                                    (Eq. 3)
-//   2a1^2 = (a1+^2 + a1-^2)/2 - a1+ a1-   (true-signal reference; EPOS has no CME -> ~0)    (Eq. 5)
+//   2a1^2 = (a1+^2 + a1-^2)/2 - a1+ a1-   (true-signal reference; ~0 without CME, e.g. EPOS)  (Eq. 5)
 //   Delta gamma132 = gamma132_OS - gamma132_SS, gamma132 = <cos(phi_a - 3phi_b + 2Psi)>   (reference's correlator1;
 //                    0 for files written before ESS.C had it)
 // Central values come from the summed chunks. Errors come from the chunk-to-chunk spread (chunks are disjoint file sets,
@@ -18,7 +18,7 @@
 //                              ESS_fig5_9.png = Fig. 5 (resonance v2) and Fig. 9 (q2,B, linear and 2nd-order fits)
 // Table: <base>/ESS_summary.txt
 //
-// Usage: root -l -b -q 'MakeFigure_ESS.C+("/media/Students/aliu/ess_all","day1 day2 day3 day4","30-40%","200 GeV")'
+// Usage: root -l -b -q 'MakeFigure_ESS.C+("/media/Students/aliu/ess_all","day1 day2 day3 day4","30-40%","200 GeV","EPOS")'
 using namespace std;
 #include <cstdio>
 #include <string>
@@ -124,7 +124,8 @@ static void Panel(TVirtualPad* pad, int k, int xq, const char* label, bool pol2 
 }
 
 void MakeFigure_ESS(const char* base = "/media/Students/aliu/ess_all", const char* names = "day1 day2 day3 day4",
-                    const char* cent = "30-40%", const char* energy = "200 GeV"){
+                    const char* cent = "30-40%", const char* energy = "200 GeV",
+                    const char* model = "EPOS"){
     gStyle->SetOptStat(0); gStyle->SetOptTitle(0);
     TH1::AddDirectory(false);
 
@@ -161,7 +162,7 @@ void MakeFigure_ESS(const char* base = "/media/Students/aliu/ess_all", const cha
     double v[NQ], e[NQ];
     ValErr(0, 0, 51, v, e);
     v2incl = v[0];
-    summary += Form("ESS (arXiv:2307.14997) on EPOS %s Au+Au %s: pi+-, 0.2<pT<2, |y|<1, true RP\n", cent, energy);
+    summary += Form("ESS (arXiv:2307.14997) on %s %s Au+Au %s: pi+-, 0.2<pT<2, |y|<1, true RP\n", model, cent, energy);
     summary += Form("%zu chunks, %.0f events\n", chunks.size(), tot.h[0]->Integral(0, 51));
     summary += Form("normalization (pass 1): v2{2} = %.5f, v2pair{2} = %.5f, v2B{2} = %.5f\n", vconst[0], vconst[1], vconst[2]);
     summary += Form("<single q2^2> = %.3f, <pair q2^2> = %.3f, <q2,B> = %.3f (within histogram range)\n\n",

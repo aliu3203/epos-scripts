@@ -17,6 +17,9 @@
 #            > /media/Students/aliu/ess_all/daemon.log 2>&1 < /dev/null &
 # 70-80%: OUT=/media/Students/aliu/ess_7080 SAMPLE=cen7080_200GeV DAYS=day1 BMIN=12.5 BMAX=13.4 CENT=70-80% (same command)
 # All samples on the disk, organized by energy and centrality: ess_samples.sh (runs this script once per sample).
+# AVFD: OUT=/media/Students/aliu/ess_results_AVFD/200GeV/30-40/n5s0_LCC33 SRC=/media/Disk_AVFD/Data/AVFD_AuAu200GeV \
+#       SAMPLE=N5s0_LCC33_cent3040_afterUrQMD DAYS=day1 FILEPAT="*.root" MODEL=AVFD NPER=120 (same command; ESS_common.h
+#       recognizes the AVFD files, and the impact-parameter window is not used for them)
 
 ANA=${ANA:-/media/Students/epos-scripts/ess}
 OUT=${OUT:-/media/Students/aliu/ess_all}
@@ -27,6 +30,8 @@ BMIN=${BMIN:-8.4}            # impact-parameter window of the sample (fm), as in
 BMAX=${BMAX:-9.2}
 CENT=${CENT:-30-40%}         # labels for the summary
 ENERGY=${ENERGY:-200 GeV}
+MODEL=${MODEL:-EPOS}
+FILEPAT=${FILEPAT:-auau_*.root}   # data files in a day folder
 NPER=${NPER:-250}          # files per chunk (200 events each at 30-40%, 400 at 70-80%)
 NPAR=${NPAR:-3}
 BUILD=$OUT/build
@@ -38,11 +43,11 @@ rootb() { root -l -b -q -e "gSystem->SetBuildDir(\"$BUILD\",true)" "$@"; }
 make_chunks() {
     local run=$OUT/$1 src=$SRC/${SAMPLE}_$1
     if [ -d $run/chunks ]; then
-        local nsrc=$(ls $src | grep -c '^auau_.*\.root$') nused=$(ls $run/chunks/*/ | grep -c '^z-auau_run_')
+        local nsrc=$(cd $src && ls $FILEPAT | wc -l) nused=$(ls $run/chunks/*/ | grep -c '^z-auau_run_')
         [ $nsrc -eq $nused ] || log "$1: WARNING $nsrc files in $src but $nused in its frozen chunks -- the others are not used"
         return
     fi
-    local files=( $(cd $src && ls auau_*.root | sort -V) )
+    local files=( $(cd $src && ls $FILEPAT | sort -V) )
     local n=${#files[@]} K=$(( (${#files[@]} + NPER - 1) / NPER ))
     for ((c = 0; c < K; c++)); do
         local d=$(printf "%s/chunks/c%03d" $run $c)
@@ -101,5 +106,5 @@ fi
 
 # ---- pass 2: event-shape selection ----
 pass ESS "0,\"z-auau_run_*.root\",\"$OUT/v2const.root\",$BMIN,$BMAX"
-rootb "$ANA/MakeFigure_ESS.C+(\"$OUT\",\"$DAYS\",\"$CENT\",\"$ENERGY\")" > $OUT/MakeFigure_ESS.log 2>&1
+rootb "$ANA/MakeFigure_ESS.C+(\"$OUT\",\"$DAYS\",\"$CENT\",\"$ENERGY\",\"$MODEL\")" > $OUT/MakeFigure_ESS.log 2>&1
 log "done: $OUT/ESS_summary.txt, $OUT/ESS_fig6.png, $OUT/ESS_fig6_g132.png, $OUT/ESS_fig5_9.png"
